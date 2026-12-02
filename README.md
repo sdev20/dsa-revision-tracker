@@ -1,0 +1,108 @@
+# DSA revision tracker
+
+A 75-day DSA study plan in Notion, with an automatic daily revision queue, a phone reminder, and a Claude skill so you can update everything by chatting instead of editing Notion by hand.
+
+- **Plan stays put.** Your current plan day only advances when you solve the problems. Miss a week and nothing shifts.
+- **Revision follows the calendar.** Every morning a GitHub Action picks 3 problems you have already solved. Harder problems come up more often, and problems you needed a hint on come up more often still. It runs forever, so it keeps working after day 75.
+- **Everything is logged.** Each finished revision becomes a row in a Review History database.
+
+```
+GitHub Action (daily)  -->  Notion: picks 3 solved problems, sets Review Date
+Claude skill (in chat) -->  Notion: "solved 560, needed a hint", "reviewed 49"
+Claude scheduled task  -->  phone push: today's revision + next plan problems
+```
+
+## How the revision picker works
+
+Each morning `scheduler.py`:
+
+1. Logs every problem you ticked **Reviewed** since the last run into **DSA Review History**, clears its queue fields, and stamps **Last Reviewed**. If you set **Result** to Hint or Failed, the problem is flagged **Needed Hint**.
+2. Drops queued problems you never ticked (they can be picked again later).
+3. Picks problems at random from the solved ones, without repeats, until today's queue has 3. Anything reviewed in the last 2 days is skipped.
+
+Pick weight is `difficulty x hint boost`: Easy 1, Medium 2, Hard 4, and 2x on top if Needed Hint is ticked. Tune `PER_DAY`, `COOLDOWN_DAYS`, `DIFFICULTY_WEIGHT` and `HINT_BOOST` at the top of `scheduler.py`. Re-running on the same day is safe.
+
+## Setup (about 15 minutes)
+
+You need a Notion account, a GitHub account, and Python 3.9+ on your computer for the one-time setup. The reminder and the skill need a Claude plan that has the Notion connector and scheduled tasks.
+
+### 1. Copy this repo
+Click **Use this template** (or create a new **private** repo and push this code to it). A plain fork works too, but GitHub disables scheduled workflows on forks until you enable them in the Actions tab. Private repos avoid GitHub's 60-day inactivity pause on public ones.
+
+### 2. Create a Notion integration
+1. Go to <https://www.notion.so/profile/integrations> and create an **internal** integration. Copy its secret.
+2. Create an empty Notion page where the databases should live (for example "DSA"). Open it, click **...** then **Connections**, and add your integration.
+
+### 3. Create the databases
+```bash
+pip install -r requirements.txt
+export NOTION_TOKEN=secret_...
+export PARENT_PAGE_ID=<the page's URL or id>
+python setup_notion.py --dry-run   # optional preview
+python setup_notion.py
+```
+This creates **DSA Problems (75-Day Tracker)** and **DSA Review History**, links them, and loads 133 rows from `data/plan.csv` (114 problems plus 19 review and practice days; takes about a minute). It prints two ids. If it stops halfway, run it again; it resumes without duplicating rows.
+
+The full day-by-day plan is in [`data/plan.md`](data/plan.md).
+
+### 4. Add the GitHub secrets
+In your repo: **Settings > Secrets and variables > Actions**, add secrets `NOTION_TOKEN`, `DATABASE_ID` and `HISTORY_DATABASE_ID` (values from steps 2 and 3). With the GitHub CLI:
+```bash
+gh secret set NOTION_TOKEN
+gh secret set DATABASE_ID
+gh secret set HISTORY_DATABASE_ID
+```
+Optional: add a repository **variable** `TZ_NAME` (for example `Europe/London`) so "today" matches your time zone. Default is `America/Los_Angeles`.
+
+The workflow runs daily at 14:00 UTC (edit the `cron` line in `.github/workflows/dsa_scheduler.yml`). Scheduled runs can start several minutes late.
+
+### 5. Test the Action
+Mark a few problems **Done** in Notion (the picker only chooses solved problems), then open the repo's **Actions** tab, choose **Daily DSA Revision Picker**, and click **Run workflow**. Rows picked for today get a **Review Date**.
+
+If the run fails with "object not found", the integration is not connected to both databases. Open each database, **...** then **Connections**, and add it. (If you created the databases with `setup_notion.py` under a page you connected, this is already done.)
+
+### 6. Optional: two Notion views
+The scheduler does not need them, but they make Notion pleasant to use:
+- **Today's Revision**: filter `Review Date` is on or before today AND `Reviewed` is unchecked.
+- **Next Up**: filter `Done` is unchecked, sort by `Day` ascending.
+
+### 7. Install the Claude skill
+Zip the `skills/dsa-tracker` folder and add it in Claude's skills settings, with the Notion connector enabled. Then just talk:
+
+> "I solved 560 and 189, 560 needed a hint."
+> "Reviewed 49 and 3, 3 needed a hint."
+> "What should I revise and solve today?"
+
+### 8. Set up the phone reminder
+```bash
+python render_reminder_prompt.py --tz America/Los_Angeles
+```
+Paste the output as the prompt of a new Claude **scheduled task**, set it to run daily at the time you want, enable phone push notifications, and attach the Notion connector. The task only reads Notion. It sends today's revision problems and the next unfinished plan day.
+
+## Daily use
+1. Morning: the Action queues 3 revision problems.
+2. Solve plan problems; tell Claude (or tick **Done**, plus **Needed Hint** if you needed one).
+3. Revise the queued problems; tell Claude, or tick **Reviewed** and optionally set **Result**.
+4. Evening: the reminder tells you what is left.
+
+## Notes and limits
+- **Review and practice days are rows too.** Days that only re-solve earlier problems (Day 12, 18, 30 and so on) and the practice days 67-75 are rows with no LC number, for example "Day 12 Review: re-solve 1 Two Sum, 238 ...". Tick **Done** when you finish one. They count towards your current plan day, so the plan does not move past them, and the revision picker never queues them.
+- **When the plan is finished** the reminder says "Plan complete: revision only", and the daily revision keeps running on all 114 problems.
+- Difficulty is LeetCode's rating. Edit the **Difficulty** column in Notion if you disagree.
+- `setup_notion.py` is covered by tests against a mocked Notion API, but its first real run against Notion is yours. If Notion rejects something, the script prints the API's error message; please open an issue with it.
+
+## Development
+```bash
+python -m unittest discover -s tests -t .
+```
+
+## Layout
+| Path | Purpose |
+|---|---|
+| `scheduler.py` | Daily picker, run by GitHub Actions |
+| `setup_notion.py` | One-time creation and loading of both databases |
+| `data/plan.csv` | The plan: 114 problems (day, LC number, topic, difficulty, link) and 19 review/practice day rows |
+| `data/plan.md` | Human-readable day-by-day plan |
+| `skills/dsa-tracker/SKILL.md` | Claude skill for updating and querying the tracker |
+| `prompts/daily-reminder.md`, `render_reminder_prompt.py` | Reminder prompt template and renderer |
+| `.github/workflows/dsa_scheduler.yml` | The daily workflow |

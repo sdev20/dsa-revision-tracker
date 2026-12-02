@@ -1,0 +1,4 @@
+.notion-ids.json
+.env
+__pycache__/
+*.pyc

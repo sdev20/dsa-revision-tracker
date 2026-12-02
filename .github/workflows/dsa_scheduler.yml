@@ -1,0 +1,22 @@
+name: Daily DSA Revision Picker
+
+on:
+  schedule:
+    - cron: '0 14 * * *'   # 14:00 UTC = 6:00 AM PST / 7:00 AM PDT
+  workflow_dispatch:        # manual test run from the Actions tab
+
+jobs:
+  schedule-dsa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python scheduler.py
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          DATABASE_ID: ${{ secrets.DATABASE_ID }}
+          HISTORY_DATABASE_ID: ${{ secrets.HISTORY_DATABASE_ID }}
+          TZ_NAME: ${{ vars.TZ_NAME }}   # optional repo variable, default America/Los_Angeles
