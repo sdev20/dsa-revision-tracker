@@ -1,6 +1,6 @@
 # DSA revision tracker
 
-A 75-day DSA study plan in Notion, with an automatic daily revision queue, a phone reminder, and a Claude skill so you can update everything by chatting instead of editing Notion by hand.
+A 75-day DSA study plan in Notion, with an automatic daily revision queue, a Claude skill so you can update everything by chatting instead of editing Notion by hand, and an optional phone reminder.
 
 - **Plan stays put.** Your current plan day only advances when you solve the problems. Miss a week and nothing shifts.
 - **Revision follows the calendar.** Every morning a GitHub Action picks 3 problems you have already solved. Harder problems come up more often, and problems you needed a hint on come up more often still. It runs forever, so it keeps working after day 75.
@@ -9,7 +9,7 @@ A 75-day DSA study plan in Notion, with an automatic daily revision queue, a pho
 ```
 GitHub Action (daily)  -->  Notion: picks 3 solved problems, sets Review Date
 Claude skill (in chat) -->  Notion: "solved 560, needed a hint", "reviewed 49"
-Claude scheduled task  -->  phone push: today's revision + next plan problems
+Claude scheduled task  -->  (optional) phone push: today's revision + next plan problems
 ```
 
 ## How the revision picker works
@@ -24,7 +24,7 @@ Pick weight is `difficulty x hint boost`: Easy 1, Medium 2, Hard 4, and 2x on to
 
 ## Setup (about 15 minutes)
 
-You need a Notion account, a GitHub account, and Python 3.9+ on your computer for the one-time setup. The reminder and the skill need a Claude plan that has the Notion connector and scheduled tasks.
+You need a Notion account, a GitHub account, and Python 3.9+ on your computer for the one-time setup. The skill needs a Claude plan with the Notion connector. The optional reminder also needs scheduled tasks.
 
 ### 1. Copy this repo
 Click **Use this template** at the top of the repo page. The copy is created under **your** GitHub account and has no link back to this repo.
@@ -78,7 +78,9 @@ Zip the `skills/dsa-tracker` folder and add it in Claude's skills settings, with
 > "What should I revise and solve today?"
 
 ### 8. Optional: set up the phone reminder
-This step is optional. The reminder is a Claude scheduled task that runs by itself and uses some of your Claude usage on every run. If you would rather not, skip it and just ask the skill "what do I do today?" whenever you want the same list.
+**You do not need this step.** The reminder is just a convenience. Without it, ask Claude "what do I do today?" whenever you want, and the skill from step 7 gives you the same list: today's revision problems plus your next unfinished plan day.
+
+The reminder is a Claude scheduled task that pushes that list to your phone every day. It runs by itself, so it uses some of your Claude usage on every run. It needs no computer to be on (it runs in the cloud), but it does cost usage. The morning GitHub job, in contrast, uses no Claude usage at all. If you want the push, generate the prompt:
 
 ```bash
 python render_reminder_prompt.py --tz America/Los_Angeles
@@ -91,7 +93,7 @@ Two things run on their own clocks:
 | What | Where it is set | Default |
 |---|---|---|
 | Revision picker (GitHub Action) | the `cron` line in `.github/workflows/dsa_scheduler.yml`, in **UTC** | 14:00 UTC (6 AM Pacific in winter, 7 AM in summer) |
-| Reminder push (Claude scheduled task) | the task's schedule in Claude, in your time zone | whatever you choose |
+| Reminder push (optional Claude scheduled task) | the task's schedule in Claude, in your time zone | whatever you choose |
 
 Pick any times you like, with one rule: **run the reminder at least an hour after the Action.** GitHub can start scheduled runs several minutes late, and the reminder reads whatever the Action has written by then. Nothing blocks you from breaking the rule, because the two services do not know about each other. If the reminder runs first, it shows yesterday's unfinished revision problems, or says the queue for today is not ready yet. Nothing is lost or corrupted, but the list is stale.
 
@@ -101,7 +103,7 @@ An evening reminder works well: the Action queues problems in the morning, and t
 1. Morning: the Action queues 3 revision problems.
 2. Solve plan problems; tell Claude (or tick **Done**, plus **Needed Hint** if you needed one).
 3. Revise the queued problems; tell Claude, or tick **Reviewed** and optionally set **Result**.
-4. Evening: the reminder tells you what is left.
+4. Any time: ask Claude "what do I do today?" to see what is left. (If you set up the optional reminder, it sends the same list to your phone each evening.)
 
 ## Notes and limits
 - **Review and practice days are rows too.** Days that only re-solve earlier problems (Day 12, 18, 30 and so on) and the practice days 67-75 are rows with no LC number, for example "Day 12 Review: re-solve 1 Two Sum, 238 ...". Tick **Done** when you finish one. They count towards your current plan day, so the plan does not move past them, and the revision picker never queues them.
