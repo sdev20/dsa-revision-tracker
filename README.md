@@ -79,6 +79,18 @@ python render_reminder_prompt.py --tz America/Los_Angeles
 ```
 Paste the output as the prompt of a new Claude **scheduled task**, set it to run daily at the time you want, enable phone push notifications, and attach the Notion connector. The task only reads Notion. It sends today's revision problems and the next unfinished plan day.
 
+## Choosing times
+Two things run on their own clocks:
+
+| What | Where it is set | Default |
+|---|---|---|
+| Revision picker (GitHub Action) | the `cron` line in `.github/workflows/dsa_scheduler.yml`, in **UTC** | 14:00 UTC (6 AM Pacific in winter, 7 AM in summer) |
+| Reminder push (Claude scheduled task) | the task's schedule in Claude, in your time zone | whatever you choose |
+
+Pick any times you like, with one rule: **run the reminder at least an hour after the Action.** GitHub can start scheduled runs several minutes late, and the reminder reads whatever the Action has written by then. Nothing blocks you from breaking the rule, because the two services do not know about each other. If the reminder runs first, it shows yesterday's unfinished revision problems, or says the queue for today is not ready yet. Nothing is lost or corrupted, but the list is stale.
+
+An evening reminder works well: the Action queues problems in the morning, and the reminder tells you what is still left. Because the cron is in UTC, the local time shifts by an hour when daylight saving changes.
+
 ## Daily use
 1. Morning: the Action queues 3 revision problems.
 2. Solve plan problems; tell Claude (or tick **Done**, plus **Needed Hint** if you needed one).
