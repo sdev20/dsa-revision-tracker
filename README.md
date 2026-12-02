@@ -77,7 +77,9 @@ Zip the `skills/dsa-tracker` folder and add it in Claude's skills settings, with
 > "Reviewed 49 and 3, 3 needed a hint."
 > "What should I revise and solve today?"
 
-### 8. Set up the phone reminder
+### 8. Optional: set up the phone reminder
+This step is optional. The reminder is a Claude scheduled task that runs by itself and uses some of your Claude usage on every run. If you would rather not, skip it and just ask the skill "what do I do today?" whenever you want the same list.
+
 ```bash
 python render_reminder_prompt.py --tz America/Los_Angeles
 ```

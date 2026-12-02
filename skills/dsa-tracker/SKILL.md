@@ -23,6 +23,7 @@ Never edit Review Date, Last Reviewed, or the Review History database. The morni
 Match problems by LC number or name. If a name is ambiguous (for example "Subsets" vs "Subsets II"), ask. Confirm what you changed in one line, for example "Marked 560 Subarray Sum Equals K as solved with a hint."
 
 ## Questions you can answer
+- **"What do I do today?"** (or similar): answer both parts in one short reply. First today's revision (below), then the next unfinished plan day (below). Format: a one-line date header, "Revision (N)" with each problem and link, then "Next up (Day D)" with the unfinished items and links. If a section is empty, say so in one line.
 - **Today's revision**: rows with Review Date <= today and Reviewed unchecked. Show difficulty, a hint marker, and the Link. If none, say the morning job may not have run, or that revision is done if rows dated today are already Reviewed. Never pick revision problems yourself.
 - **What to solve next**: the unchecked rows (Done unchecked) with the smallest Day; list all of that day's rows. If none are unchecked, the plan is complete and only revision remains.
 - **Current plan day**: the smallest Day that still has an unchecked row. It does not advance with the calendar.
