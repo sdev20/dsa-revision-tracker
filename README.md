@@ -27,7 +27,11 @@ Pick weight is `difficulty x hint boost`: Easy 1, Medium 2, Hard 4, and 2x on to
 You need a Notion account, a GitHub account, and Python 3.9+ on your computer for the one-time setup. The reminder and the skill need a Claude plan that has the Notion connector and scheduled tasks.
 
 ### 1. Copy this repo
-Click **Use this template** (or create a new **private** repo and push this code to it). A plain fork works too, but GitHub disables scheduled workflows on forks until you enable them in the Actions tab. Private repos avoid GitHub's 60-day inactivity pause on public ones.
+Click **Use this template** at the top of the repo page. The copy is created under **your** GitHub account and has no link back to this repo.
+
+> **Choose "Private" when GitHub asks for the visibility.** GitHub switches off scheduled workflows in public repos after 60 days without a commit, which would silently stop your daily revision queue. Private repos do not have that limit. Your Notion secrets are encrypted either way, but there is no reason to make your copy public.
+
+Then clone your own copy to your computer for the one-time setup in step 3. (A fork also works, but GitHub disables scheduled workflows on forks until you enable them in the Actions tab.)
 
 ### 2. Create a Notion integration
 1. Go to <https://www.notion.so/profile/integrations> and create an **internal** integration. Copy its secret.
