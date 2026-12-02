@@ -8,15 +8,22 @@ on:
 jobs:
   schedule-dsa:
     runs-on: ubuntu-latest
+    env:
+      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      DATABASE_ID: ${{ secrets.DATABASE_ID }}
+      HISTORY_DATABASE_ID: ${{ secrets.HISTORY_DATABASE_ID }}
+      TZ_NAME: ${{ vars.TZ_NAME }}   # optional repo variable, default America/Los_Angeles
     steps:
+      - name: Check secrets
+        if: env.NOTION_TOKEN == ''
+        run: echo "NOTION_TOKEN secret is not set; skipping. See README step 4."
       - uses: actions/checkout@v4
+        if: env.NOTION_TOKEN != ''
       - uses: actions/setup-python@v5
+        if: env.NOTION_TOKEN != ''
         with:
           python-version: '3.11'
       - run: pip install requests
+        if: env.NOTION_TOKEN != ''
       - run: python scheduler.py
-        env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          DATABASE_ID: ${{ secrets.DATABASE_ID }}
-          HISTORY_DATABASE_ID: ${{ secrets.HISTORY_DATABASE_ID }}
-          TZ_NAME: ${{ vars.TZ_NAME }}   # optional repo variable, default America/Los_Angeles
+        if: env.NOTION_TOKEN != ''
