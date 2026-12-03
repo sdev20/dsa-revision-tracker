@@ -1,6 +1,6 @@
 # DSA revision tracker
 
-A 75-day DSA study plan in Notion, with an automatic daily revision queue, a Claude skill so you can update everything by chatting instead of editing Notion by hand, and an optional phone reminder.
+A 75-day DSA study plan in Notion, with an automatic daily revision queue, a Claude skill so you can update everything by chatting instead of editing Notion by hand, and an optional claude reminder.
 
 - **Plan stays put.** Your current plan day only advances when you solve the problems. Miss a week and nothing shifts.
 - **Revision follows the calendar.** Every morning a GitHub Action picks 3 problems you have already solved. Harder problems come up more often, and problems you needed a hint on come up more often still. It runs forever, so it keeps working after day 75.
@@ -9,7 +9,7 @@ A 75-day DSA study plan in Notion, with an automatic daily revision queue, a Cla
 ```
 GitHub Action (daily)  -->  Notion: picks 3 solved problems, sets Review Date
 Claude skill (in chat) -->  Notion: "solved 560, needed a hint", "reviewed 49"
-Claude scheduled task  -->  (optional) phone push: today's revision + next plan problems
+Claude scheduled task  -->  (optional) claude push: today's revision + next plan problems
 ```
 
 ## How the revision picker works
